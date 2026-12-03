@@ -1,0 +1,23 @@
+{
+	"config": {
+		"apiKeys": {
+			"manageTitle": "スコープ付き API キー",
+			"manageDescription": "管理 API は Authorization: Bearer <key> で呼び出します。各権限は resource:read または resource:write で、リソースは /api/ の後のパスセグメント(例: providers、governance、logs)です。* はすべてのリソースに一致します。書き込みには読み取りが含まれます。API キーで API キーを管理したり、管理者の認証情報を変更したりすることはできません。",
+			"name": "名前",
+			"namePlaceholder": "例: ci-pipeline",
+			"permissions": "権限",
+			"permissionsPlaceholder": "providers:read, logs:write",
+			"expiresOn": "有効期限(任意)",
+			"create": "API キーを作成",
+			"createdNotice": "このキーを今すぐコピーしてください。再表示されません。",
+			"copy": "コピー",
+			"noKeys": "API キーはまだありません。",
+			"key": "キー",
+			"expires": "有効期限",
+			"never": "なし",
+			"createdAt": "作成日",
+			"delete": "削除",
+			"deleted": "API キーを削除しました"
+		}
+	}
+}

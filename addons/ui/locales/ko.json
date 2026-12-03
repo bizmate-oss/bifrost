@@ -1,0 +1,23 @@
+{
+	"config": {
+		"apiKeys": {
+			"manageTitle": "범위 지정 API 키",
+			"manageDescription": "관리 API는 Authorization: Bearer <key>로 호출합니다. 각 권한은 resource:read 또는 resource:write이며, 리소스는 /api/ 뒤의 경로 세그먼트(예: providers, governance, logs)이고 *는 모든 리소스와 일치합니다. 쓰기 권한에는 읽기 권한이 포함됩니다. API 키로는 API 키를 관리하거나 관리자 자격 증명을 변경할 수 없습니다.",
+			"name": "이름",
+			"namePlaceholder": "예: ci-pipeline",
+			"permissions": "권한",
+			"permissionsPlaceholder": "providers:read, logs:write",
+			"expiresOn": "만료일(선택 사항)",
+			"create": "API 키 생성",
+			"createdNotice": "지금 이 키를 복사하세요. 다시 표시되지 않습니다.",
+			"copy": "복사",
+			"noKeys": "아직 API 키가 없습니다.",
+			"key": "키",
+			"expires": "만료",
+			"never": "없음",
+			"createdAt": "생성일",
+			"delete": "삭제",
+			"deleted": "API 키가 삭제되었습니다"
+		}
+	}
+}

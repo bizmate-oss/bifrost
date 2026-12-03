@@ -1,0 +1,23 @@
+{
+	"config": {
+		"apiKeys": {
+			"manageTitle": "Clés API à portée limitée",
+			"manageDescription": "Appelez l'API d'administration avec Authorization: Bearer <key>. Chaque permission est resource:read ou resource:write, où la ressource est le segment de chemin après /api/ (par exemple providers, governance, logs) et * correspond à toutes les ressources. L'écriture inclut la lecture. Les clés API ne peuvent jamais gérer les clés API ni modifier les identifiants administrateur.",
+			"name": "Nom",
+			"namePlaceholder": "p. ex. ci-pipeline",
+			"permissions": "Permissions",
+			"permissionsPlaceholder": "providers:read, logs:write",
+			"expiresOn": "Expire le (facultatif)",
+			"create": "Créer une clé API",
+			"createdNotice": "Copiez cette clé maintenant. Elle ne sera plus affichée.",
+			"copy": "Copier",
+			"noKeys": "Aucune clé API pour le moment.",
+			"key": "Clé",
+			"expires": "Expire",
+			"never": "Jamais",
+			"createdAt": "Créée",
+			"delete": "Supprimer",
+			"deleted": "Clé API supprimée"
+		}
+	}
+}

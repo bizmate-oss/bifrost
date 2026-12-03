@@ -1,0 +1,72 @@
+# Values for the standard chart (helm-charts/bifrost) running the add-on image as a cluster
+# on an external Postgres and Redis. Create the secrets first:
+#
+#   kubectl create secret generic bifrost-postgres --from-literal=password='<postgres password>'
+#   kubectl create secret generic bifrost-encryption --from-literal=key="$(openssl rand -base64 32)"
+#   kubectl create secret generic bifrost-cluster \
+#     --from-literal=redis-url='redis://:<redis password>@<redis host>:6379/0' \
+#     --from-literal=setup-token="$(openssl rand -hex 24)"
+#
+#   helm upgrade --install bifrost ./helm-charts/bifrost -f addons/deploy/values-cluster.yaml
+
+replicaCount: 3
+
+image:
+  repository: registry.example.com/your-org/bifrost-addons
+  tag: "2.4.0-addons"
+  pullPolicy: IfNotPresent
+# imagePullSecrets:
+#   - name: registry-credentials
+
+# One shared Postgres for config and logs: every node reads and writes the same rows.
+storage:
+  mode: postgres
+  configStore:
+    enabled: true
+  logsStore:
+    enabled: true
+
+postgresql:
+  enabled: false
+  external:
+    enabled: true
+    host: "postgres.example.com"
+    port: 5432
+    user: bifrost
+    database: bifrost
+    sslMode: require
+    existingSecret: "bifrost-postgres"
+    passwordKey: "password"
+
+vectorStore:
+  enabled: false
+  type: none
+
+bifrost:
+  # Must be the same on every node: secrets stored in Postgres are encrypted with it.
+  encryptionKeySecret:
+    name: "bifrost-encryption"
+    key: "key"
+  # Required to create the admin account on first visit to the dashboard.
+  setupToken: "env.BIFROST_SETUP_TOKEN"
+  client:
+    enableLogging: true
+
+env:
+  - name: BIFROST_CLUSTER_REDIS_URL
+    valueFrom:
+      secretKeyRef:
+        name: bifrost-cluster
+        key: redis-url
+  - name: BIFROST_SETUP_TOKEN
+    valueFrom:
+      secretKeyRef:
+        name: bifrost-cluster
+        key: setup-token
+  # Optional tuning (defaults shown):
+  # - name: BIFROST_CLUSTER_RECONCILE_INTERVAL
+  #   value: "60s"
+  # - name: BIFROST_CLUSTER_USAGE_INTERVAL
+  #   value: "1s"
+
+# Leave bifrost.cluster (the Enterprise gossip cluster) disabled: the add-on clusters over Redis.

@@ -1,0 +1,15 @@
+# Used by BuildKit for addons/Dockerfile instead of the root .dockerignore: send only what the
+# build reads, never host-built artifacts.
+*
+!core/
+!framework/
+!plugins/
+!transports/
+!ui/
+!addons/
+**/node_modules/
+**/out/
+**/dist/
+**/.DS_Store
+transports/bifrost-http/ui/
+addons/cmd/bifrost-http/ui/

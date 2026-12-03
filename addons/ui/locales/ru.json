@@ -1,0 +1,23 @@
+{
+	"config": {
+		"apiKeys": {
+			"manageTitle": "API-ключи с ограниченной областью",
+			"manageDescription": "Вызывайте API управления с заголовком Authorization: Bearer <key>. Каждое разрешение имеет вид resource:read или resource:write, где ресурс — сегмент пути после /api/ (например, providers, governance, logs), а * соответствует любому ресурсу. Запись включает чтение. API-ключи не могут управлять API-ключами или изменять учётные данные администратора.",
+			"name": "Название",
+			"namePlaceholder": "например, ci-pipeline",
+			"permissions": "Разрешения",
+			"permissionsPlaceholder": "providers:read, logs:write",
+			"expiresOn": "Срок действия до (необязательно)",
+			"create": "Создать API-ключ",
+			"createdNotice": "Скопируйте этот ключ сейчас. Он больше не будет показан.",
+			"copy": "Копировать",
+			"noKeys": "API-ключей пока нет.",
+			"key": "Ключ",
+			"expires": "Истекает",
+			"never": "Никогда",
+			"createdAt": "Создан",
+			"delete": "Удалить",
+			"deleted": "API-ключ удалён"
+		}
+	}
+}

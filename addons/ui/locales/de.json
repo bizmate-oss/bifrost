@@ -1,0 +1,23 @@
+{
+	"config": {
+		"apiKeys": {
+			"manageTitle": "Bereichsbezogene API-Schlüssel",
+			"manageDescription": "Rufe die Verwaltungs-API mit Authorization: Bearer <key> auf. Jede Berechtigung lautet resource:read oder resource:write, wobei die Ressource das Pfadsegment nach /api/ ist (zum Beispiel providers, governance, logs) und * jede Ressource abdeckt. Schreiben schließt Lesen ein. API-Schlüssel können niemals API-Schlüssel verwalten oder die Admin-Zugangsdaten ändern.",
+			"name": "Name",
+			"namePlaceholder": "z. B. ci-pipeline",
+			"permissions": "Berechtigungen",
+			"permissionsPlaceholder": "providers:read, logs:write",
+			"expiresOn": "Läuft ab am (optional)",
+			"create": "API-Schlüssel erstellen",
+			"createdNotice": "Kopiere diesen Schlüssel jetzt. Er wird nicht erneut angezeigt.",
+			"copy": "Kopieren",
+			"noKeys": "Noch keine API-Schlüssel.",
+			"key": "Schlüssel",
+			"expires": "Läuft ab",
+			"never": "Nie",
+			"createdAt": "Erstellt",
+			"delete": "Löschen",
+			"deleted": "API-Schlüssel gelöscht"
+		}
+	}
+}

@@ -1,0 +1,23 @@
+{
+	"config": {
+		"apiKeys": {
+			"manageTitle": "範圍 API 金鑰",
+			"manageDescription": "使用 Authorization: Bearer <key> 呼叫管理 API。每個權限為 resource:read 或 resource:write,其中資源是 /api/ 之後的路徑區段(例如 providers、governance、logs),* 符合所有資源。寫入權限包含讀取權限。API 金鑰永遠無法管理 API 金鑰或變更管理員憑證。",
+			"name": "名稱",
+			"namePlaceholder": "例如 ci-pipeline",
+			"permissions": "權限",
+			"permissionsPlaceholder": "providers:read, logs:write",
+			"expiresOn": "到期日(選填)",
+			"create": "建立 API 金鑰",
+			"createdNotice": "請立即複製此金鑰。它將不會再次顯示。",
+			"copy": "複製",
+			"noKeys": "尚無 API 金鑰。",
+			"key": "金鑰",
+			"expires": "到期",
+			"never": "永不",
+			"createdAt": "建立時間",
+			"delete": "刪除",
+			"deleted": "API 金鑰已刪除"
+		}
+	}
+}

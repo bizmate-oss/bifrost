@@ -1,0 +1,23 @@
+{
+	"config": {
+		"apiKeys": {
+			"manageTitle": "Scoped API keys",
+			"manageDescription": "Call the management API with Authorization: Bearer <key>. Each permission is resource:read or resource:write, where the resource is the path segment after /api/ (for example providers, governance, logs) and * matches every resource. Write includes read. API keys can never manage API keys or change the admin credentials.",
+			"name": "Name",
+			"namePlaceholder": "e.g. ci-pipeline",
+			"permissions": "Permissions",
+			"permissionsPlaceholder": "providers:read, logs:write",
+			"expiresOn": "Expires on (optional)",
+			"create": "Create API key",
+			"createdNotice": "Copy this key now. It will not be shown again.",
+			"copy": "Copy",
+			"noKeys": "No API keys yet.",
+			"key": "Key",
+			"expires": "Expires",
+			"never": "Never",
+			"createdAt": "Created",
+			"delete": "Delete",
+			"deleted": "API key deleted"
+		}
+	}
+}

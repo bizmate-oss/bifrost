@@ -1,0 +1,23 @@
+{
+	"config": {
+		"apiKeys": {
+			"manageTitle": "Chiavi API con ambito",
+			"manageDescription": "Chiama l'API di gestione con Authorization: Bearer <key>. Ogni permesso è resource:read o resource:write, dove la risorsa è il segmento di percorso dopo /api/ (ad esempio providers, governance, logs) e * corrisponde a tutte le risorse. La scrittura include la lettura. Le chiavi API non possono mai gestire chiavi API né modificare le credenziali dell'amministratore.",
+			"name": "Nome",
+			"namePlaceholder": "es. ci-pipeline",
+			"permissions": "Permessi",
+			"permissionsPlaceholder": "providers:read, logs:write",
+			"expiresOn": "Scade il (facoltativo)",
+			"create": "Crea chiave API",
+			"createdNotice": "Copia questa chiave ora. Non verrà più mostrata.",
+			"copy": "Copia",
+			"noKeys": "Nessuna chiave API.",
+			"key": "Chiave",
+			"expires": "Scadenza",
+			"never": "Mai",
+			"createdAt": "Creata",
+			"delete": "Elimina",
+			"deleted": "Chiave API eliminata"
+		}
+	}
+}
