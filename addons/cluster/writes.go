@@ -3,6 +3,7 @@ package cluster
 import (
 	"context"
 	"strings"
+	"sync/atomic"
 
 	"github.com/valyala/fasthttp"
 )
@@ -40,8 +41,9 @@ func isConfigWrite(method, path string, status int) bool {
 // upstream later. Publishing happens off the request path through a bounded queue; when the
 // queue is full the event is dropped and the periodic reconcile catches up.
 type WriteObserver struct {
-	bus    *Bus
-	events chan configEvent
+	bus      *Bus
+	events   chan configEvent
+	requests atomic.Uint64 // every request this node served, for the node's request rate
 }
 
 // NewWriteObserver starts the publisher goroutine; it stops when ctx ends.
@@ -63,6 +65,7 @@ func NewWriteObserver(ctx context.Context, bus *Bus) *WriteObserver {
 // Wrap returns next followed by the write notification.
 func (w *WriteObserver) Wrap(next fasthttp.RequestHandler) fasthttp.RequestHandler {
 	return func(ctx *fasthttp.RequestCtx) {
+		w.requests.Add(1)
 		next(ctx)
 		method, path := string(ctx.Method()), string(ctx.Request.URI().PathOriginal())
 		if !isConfigWrite(method, path, ctx.Response.StatusCode()) {

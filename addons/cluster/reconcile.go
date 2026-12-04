@@ -4,8 +4,10 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/json"
+	"fmt"
 	"slices"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/maximhq/bifrost/core/schemas"
@@ -78,13 +80,28 @@ type settings struct {
 // Reconciler brings this node's in-memory state in line with the shared database.
 type Reconciler struct {
 	s       *server.BifrostHTTPServer
-	logger  schemas.Logger
+	logger  *warnCounter
 	trigger chan configEvent
+	// done, when set, hears how many steps of each reconcile pass failed and the last failure.
+	done func(failures int64, last string)
+}
+
+// warnCounter counts the warnings a reconcile pass logs: every failed step logs one.
+type warnCounter struct {
+	schemas.Logger
+	n    atomic.Int64
+	last atomic.Value // string
+}
+
+func (w *warnCounter) Warn(msg string, args ...any) {
+	w.n.Add(1)
+	w.last.Store(fmt.Sprintf(msg, args...))
+	w.Logger.Warn(msg, args...)
 }
 
 // NewReconciler returns a reconciler for s. Run starts it.
 func NewReconciler(s *server.BifrostHTTPServer, logger schemas.Logger) *Reconciler {
-	return &Reconciler{s: s, logger: logger, trigger: make(chan configEvent, 1024)}
+	return &Reconciler{s: s, logger: &warnCounter{Logger: logger}, trigger: make(chan configEvent, 1024)}
 }
 
 // Notify queues a reconcile for a write a peer made. It never blocks.
@@ -123,6 +140,13 @@ func (r *Reconciler) Run(ctx context.Context, interval time.Duration) {
 }
 
 func (r *Reconciler) reconcile(ctx context.Context, st *settings, events []configEvent) {
+	start := r.logger.n.Load()
+	defer func() {
+		if r.done != nil {
+			last, _ := r.logger.last.Load().(string)
+			r.done(r.logger.n.Load()-start, last)
+		}
+	}()
 	s := r.s
 	live := s.Config.LiveStore
 	before := takeSnapshot(live)

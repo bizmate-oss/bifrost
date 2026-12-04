@@ -79,6 +79,8 @@ type Bus struct {
 	channel string
 	node    string
 	logger  schemas.Logger
+	// published, when set, hears the outcome of every publish (nil error on success).
+	published func(error)
 }
 
 // NewBus connects to Redis.
@@ -107,8 +109,12 @@ func (b *Bus) Publish(ctx context.Context, e envelope) {
 		b.logger.Warn("[cluster] failed to encode message: %v", err)
 		return
 	}
-	if err := b.client.Publish(ctx, b.channel, data).Err(); err != nil {
+	err = b.client.Publish(ctx, b.channel, data).Err()
+	if err != nil {
 		b.logger.Warn("[cluster] failed to publish message: %v", err)
+	}
+	if b.published != nil {
+		b.published(err)
 	}
 }
 

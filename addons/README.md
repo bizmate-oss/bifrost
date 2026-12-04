@@ -35,6 +35,14 @@ Several nodes share one **Postgres** config store and a **Redis** instance:
 - **Budgets and rate limits:** each node shares its usage every interval, so limits apply to the whole cluster. They are eventually consistent, so a burst inside one interval can briefly go over a limit.
 - **Pricing sync:** only one node, the leader, downloads the pricing datasheet. The other nodes reload prices from the database after it syncs. The leader holds a lease in `distributed_locks` that it renews every 30s. If it stops, its lease expires within 90s and another node takes over.
 
+- **Dashboard** (System Health), API under `/api/cluster/*` (resource `cluster` for API keys):
+  - **Nodes** (`nodes`): every node with a heartbeat in the last 15s: CPU, memory, goroutines, requests/s, leader.
+  - **Storage** (`storage`): config and logs stores (version, size, this node's pool) and Redis. Slow queries on Postgres: statements running for over 1s, and the slowest on average when `pg_stat_statements` is in `shared_preload_libraries` and created with `CREATE EXTENSION pg_stat_statements` (the add-on never installs it).
+  - **In-Memory Data** (`memory`): entries and estimated size of each live-store structure, per node; each node publishes its snapshot every 30s.
+  - **Settings** (`settings`): the cluster settings above, read-only, Redis password masked.
+  - **Incidents** (`incidents`): what each node saw go wrong, kept in Redis (last 1000). Conditions stay open until the node that saw them sees them recover: config or logs store not answering a ping (checked every 5s), Redis heartbeat or message publish failing, a reconcile pass with failed steps, memory over 90% of `GOMEMLIMIT` (only checked when it is set). Events: the leader records a node whose heartbeat disappears, and a node records becoming leader. An open incident whose node is gone shows as "Node gone". Changes made while Redis is down are held on the node (up to 200) and written when it returns.
+  - Storage and In-Memory Data also work with clustering off, for the local node.
+
 Limits:
 - Other background jobs (budget resets, log retention, cleanup sweeps) still run on every node. They're idempotent or already lock-guarded upstream.
 - Changes that don't come through a management API call reach peers only at the next periodic reconcile. This covers feature flags, OAuth token refreshes and MCP discovery caches.

@@ -3,6 +3,7 @@ package cluster
 import (
 	"context"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -208,4 +209,74 @@ func TestLeaderElection(t *testing.T) {
 	require.True(t, b.IsLeader(ctx))
 	a.tick(ctx) // the old leader finds its lease gone
 	require.False(t, a.IsLeader(ctx))
+}
+
+func TestSamplerRates(t *testing.T) {
+	var s sampler
+	t0 := time.Unix(100, 0)
+	if cpu, rps := s.next(t0, time.Second, 10); cpu != 0 || rps != 0 {
+		t.Fatalf("first sample must report zero, got cpu=%v rps=%v", cpu, rps)
+	}
+	cpu, rps := s.next(t0.Add(2*time.Second), 2*time.Second, 30)
+	if cpu != 50 || rps != 10 {
+		t.Fatalf("want cpu=50 rps=10, got cpu=%v rps=%v", cpu, rps)
+	}
+}
+
+func TestParseRedisInfo(t *testing.T) {
+	got := parseRedisInfo("# Server\r\nredis_version:7.2.4\r\n# Memory\r\nused_memory_human:1.2M\r\n")
+	if got["redis_version"] != "7.2.4" || got["used_memory_human"] != "1.2M" || len(got) != 2 {
+		t.Fatalf("unexpected parse: %v", got)
+	}
+}
+
+func TestRedactRedisURL(t *testing.T) {
+	for in, want := range map[string]string{
+		"redis://:s3cret@redis:6379/0":     "redis://:xxxxx@redis:6379/0",
+		"redis://user:s3cret@redis:6379/0": "redis://user:xxxxx@redis:6379/0",
+		"redis://redis:6379/0":             "redis://redis:6379/0",
+	} {
+		if got := redactRedisURL(in); got != want || strings.Contains(got, "s3cret") {
+			t.Errorf("redactRedisURL(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
+func TestIncidentLifecycle(t *testing.T) {
+	in := NewIncidents(nil, "p", "node-a")
+	now := time.Unix(1000, 0).UTC()
+	db := Incident{Code: CodeStoreUnreachable, Category: CategoryDatabase, Severity: "critical"}
+
+	in.apply(report{key: "store:x", failing: false, inc: db}, now) // healthy, nothing open: no-op
+	if len(in.pending) != 0 {
+		t.Fatalf("a healthy condition must record nothing, got %d", len(in.pending))
+	}
+	db.Message = "dial tcp: refused"
+	in.apply(report{key: "store:x", failing: true, inc: db}, now)
+	db.Message = "timeout"
+	in.apply(report{key: "store:x", failing: true, inc: db}, now.Add(5*time.Second))
+	if len(in.pending) != 1 || in.pending[0].Count != 2 || in.pending[0].Message != "timeout" || in.pending[0].ResolvedAt != nil {
+		t.Fatalf("repeated failures must update one open incident, got %+v", in.pending)
+	}
+	id := in.pending[0].ID
+	in.apply(report{key: "store:x", failing: false}, now.Add(10*time.Second))
+	if len(in.pending) != 1 || in.pending[0].ID != id || in.pending[0].ResolvedAt == nil || len(in.open) != 0 {
+		t.Fatalf("recovery must resolve the same incident, got %+v open=%d", in.pending, len(in.open))
+	}
+	in.apply(report{key: "store:x", failing: true, inc: db}, now.Add(20*time.Second))
+	if len(in.pending) != 2 || in.pending[1].ID == id {
+		t.Fatalf("a new failure after recovery must open a new incident, got %+v", in.pending)
+	}
+
+	in.pending = nil
+	in.apply(report{inc: Incident{Code: CodeNodeLost}}, now)
+	if len(in.pending) != 1 || in.pending[0].ResolvedAt == nil || in.pending[0].Node != "node-a" {
+		t.Fatalf("an event must be recorded resolved, got %+v", in.pending)
+	}
+	for i := 0; i < incidentsPending+10; i++ {
+		in.apply(report{inc: Incident{Code: CodeNodeLost}}, now)
+	}
+	if len(in.pending) != incidentsPending {
+		t.Fatalf("pending must be capped at %d, got %d", incidentsPending, len(in.pending))
+	}
 }

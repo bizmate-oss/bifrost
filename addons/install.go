@@ -38,10 +38,15 @@ func Install(ctx context.Context, s *server.BifrostHTTPServer, logger schemas.Lo
 	if err != nil {
 		return err
 	}
-	announce, err := cluster.Start(ctx, s, opts, logger)
+	announce, status, err := cluster.Start(ctx, s, opts, logger)
 	if err != nil {
 		return fmt.Errorf("cluster: %w", err)
 	}
+	cluster.NewStatusHandler(status, s.Config).RegisterRoutes(s.Router,
+		handlers.RequireConfigStoreMiddleware(s.Config.ConfigStore),
+		s.AuthMiddleware.SetupLockMiddleware(),
+		s.AuthMiddleware.APIMiddleware(),
+	)
 	if announce != nil {
 		inner = announce(inner)
 	}
