@@ -1,0 +1,51 @@
+# Values for the standard chart (helm-charts/bifrost) running the add-on image as ONE node on
+# SQLite. SQLite lives on the pod's own volume, so it cannot be shared: keep replicaCount at 1 and
+# autoscaling off. For more replicas use values-cluster.yaml (Postgres + Redis).
+#
+#   kubectl create secret generic bifrost-encryption --from-literal=key="$(openssl rand -base64 32)"
+#   kubectl create secret generic bifrost-setup --from-literal=setup-token="$(openssl rand -hex 24)"
+#
+#   helm upgrade --install bifrost ./helm-charts/bifrost -f addons/deploy/values-single.yaml
+
+replicaCount: 1
+
+autoscaling:
+  enabled: false
+
+image:
+  repository: registry.example.com/your-org/bifrost-addons
+  tag: "2.4.0-addons"
+  pullPolicy: IfNotPresent
+# imagePullSecrets:
+#   - name: registry-credentials
+
+# config.db and logs.db on a persistent volume (the chart runs a StatefulSet for this).
+storage:
+  mode: sqlite
+  persistence:
+    enabled: true
+    size: 10Gi
+  configStore:
+    enabled: true
+  logsStore:
+    enabled: true
+
+vectorStore:
+  enabled: false
+  type: none
+
+bifrost:
+  encryptionKeySecret:
+    name: "bifrost-encryption"
+    key: "key"
+  setupToken: "env.BIFROST_SETUP_TOKEN"
+  client:
+    enableLogging: true
+
+# No BIFROST_CLUSTER_REDIS_URL here: a node started with it on SQLite refuses to start.
+env:
+  - name: BIFROST_SETUP_TOKEN
+    valueFrom:
+      secretKeyRef:
+        name: bifrost-setup
+        key: setup-token

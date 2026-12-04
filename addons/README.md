@@ -48,4 +48,11 @@ docker buildx build --platform linux/amd64 -f addons/Dockerfile \
   --build-arg VERSION=2.4.0-addons -t registry.example.com/your-org/bifrost-addons:2.4.0-addons --push .
 ```
 
-Deploy it with the standard chart in `helm-charts/bifrost`, using [deploy/values-cluster.yaml](deploy/values-cluster.yaml). That file covers the external Postgres, the cluster's Redis URL, the shared encryption key and the setup token, and its header lists the secrets to create first. Leave the chart's `bifrost.cluster` (Enterprise gossip) disabled.
+Deploy it with the standard chart in `helm-charts/bifrost`:
+
+| Replicas | Database | Values file |
+|---|---|---|
+| 1 | SQLite on the pod's volume | [deploy/values-single.yaml](deploy/values-single.yaml) |
+| 2 or more | external Postgres + Redis | [deploy/values-cluster.yaml](deploy/values-cluster.yaml) |
+
+Each file's header lists the secrets to create first. SQLite can't be shared, so never raise `replicaCount` or turn on autoscaling with the single-node file. The chart doesn't stop you: each pod would get its own volume and act as a separate gateway. A node started with `BIFROST_CLUSTER_REDIS_URL` on SQLite refuses to start. Leave the chart's `bifrost.cluster` (Enterprise gossip) disabled.
